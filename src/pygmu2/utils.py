@@ -29,6 +29,7 @@ def render_to_file(
     *,
     extent=None,
     chunk_frames: int = _DEFAULT_CHUNK_FRAMES,
+    subtype: str = "PCM_16",
 ) -> None:
     """
     Render a PE to a WAV file as fast as possible using NullRenderer.
@@ -43,6 +44,8 @@ def render_to_file(
         out_path: Path to write WAV file.
         extent: Optional precomputed extent (to avoid recomputation).
         chunk_frames: Number of frames per render call (default 8192).
+        subtype: WAV sample format, passed to WavWriterPE / soundfile
+            (default 'PCM_16'; e.g. 'PCM_24', 'FLOAT').
     """
     sr = get_sample_rate()
     if sr is None:
@@ -52,7 +55,7 @@ def render_to_file(
     if extent.start is None or extent.end is None:
         raise RuntimeError("Cannot render to file: source has infinite extent.")
 
-    writer = WavWriterPE(source, out_path, sample_rate=sr)
+    writer = WavWriterPE(source, out_path, sample_rate=sr, subtype=subtype)
     renderer = NullRenderer(sample_rate=sr)
     renderer.set_source(writer)
 
